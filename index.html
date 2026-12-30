@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!-- BEGIN LICENSE
+《慢光实验场》公开署名与原作链接许可 1.0
+Copyright (c) 2026 Sonao
+
+作品　慢光实验场（Slow Light Lab）
+原作者　Sonao
+原作网址　https://github.com/Sonao-GitHub/SlowLight
+
+1. 使用范围　在授权人有权许可的范围内，任何人均可免费使用、复制、修改、合并、分发和销售本软件，也可将它用于商业产品及网络服务。无需公开改动后的源码。另有权利声明的第三方内容按其各自条款处理。
+2. 公开展示　向公众提供本软件、其修改版或包含本软件实质性部分的交互作品时，包括在网站运行、嵌入其他网页或提供下载后运行的版本，应让普通用户清楚看到原作名称《慢光实验场》、原作者 Sonao 和一个标明用途、可点击并直接指向上述原作网址的链接。
+3. 展示位置　署名和链接可放在作品主界面，或从主界面一次点击即可打开的“关于”“作品信息”等位置。无需额外注册、付费或关注账号即可查看这项署名。仅放在源代码注释、隐藏元素或仓库说明中，不能代替有界面作品的公开署名。
+4. 副本与无界面场景　向他人分发本软件或其实质性部分时，应随附本许可全文及原作信息。纯源码或无图形界面的发行版可在随附文档中写明原作名称、原作者和完整网址，支持超链接时应提供可点击链接。离线网页应保留可点击的原作链接，联网后即可使用。
+5. 改编署名　允许改名和标明改编者。署名只表明原作来源，不表示原作者认可或推荐修改版。无需保留特定社交平台按钮或推广文案。
+6. 免责　在适用法律允许的范围内，本软件按现状提供，授权人不承诺其适合特定用途，也不对使用或无法使用本软件造成的损失承担责任。
+END LICENSE -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#112536">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="referrer" content="no-referrer">
+<title>慢光实验场 · 追光者</title>
+<link rel="stylesheet" href="src/ui.css">
+</head>
+<body>
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.25c-1.6 1.2-2 1.25-2 3M12 17h.01"/></symbol>
+<symbol id="i-on" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="i-off" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="3.7" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="m6 4 14 8-14 8z"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 3 8"/></symbol>
+<symbol id="i-controls" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="6" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+<symbol id="i-flash" viewBox="0 0 24 24"><path fill="currentColor" d="M14 2 4 14h7l-1 8 10-13h-7z"/></symbol>
+<symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M6 13V6a1.4 1.4 0 0 1 2.8 0v5-7a1.4 1.4 0 0 1 2.8 0v7-8a1.4 1.4 0 0 1 2.8 0v8-6a1.4 1.4 0 0 1 2.8 0v7l1-1.7c1.5-2.2 3.8-.7 2.5 1.7l-3.6 6a6.8 6.8 0 0 1-11.6 0L2 12c-.7-2.4 1.6-3.1 2.8-1.3z"/></symbol>
+<symbol id="i-light" viewBox="0 0 24 24"><path d="M2 12h19M15 6l6 6-6 6M5 6h5m-5 12h5"/></symbol>
+<symbol id="i-probe" viewBox="0 0 24 24"><path d="M8 3H4v4m12-4h4v4M8 21H4v-4m12 4h4v-4"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></symbol>
+<symbol id="i-run" viewBox="0 0 24 24"><circle cx="16" cy="4" r="2"/><path d="m4 11 3-4 6 1 3 4h5m-8-4-3 6 5 2 1 6m-6-8-3 4H2"/></symbol>
+<symbol id="i-frame" viewBox="0 0 24 24"><path d="M5 5v14l10-7zM19 5v14"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></symbol>
+</defs></svg>
+<canvas id="view" tabindex="0" aria-label="第一人称慢光场景，拖动查看，使用方向键或 WASD 移动"></canvas>
+<div id="shade"></div>
+<header>
+  <button class="brand" id="cleanView" title="隐藏界面 (U)，轻点画面恢复" aria-label="慢光实验场，隐藏界面">
+    <svg class="logo" viewBox="0 0 48 42" aria-hidden="true"><circle cx="26" cy="21" r="15" fill="#ff784d"/><path d="M14 13h24M4 21h41M0 29h33" stroke="#fff" stroke-width="2.7"/><path d="M25 5A16 16 0 0 0 11 12M25 37a16 16 0 0 0 15-9" stroke="white" stroke-width="2"/></svg>
+    <span>慢光实验场<small>SLOW LIGHT LAB</small></span>
+  </button>
+  <div class="time"><span><svg><use href="#i-time"/></svg>本地时钟</span><b id="now">00:20.0</b></div>
+  <nav>
+    <button id="audio" aria-pressed="false" class="glass" title="开启立体声 (M)" aria-label="开启立体声"><svg><use href="#i-off"/></svg><span>开启声音</span></button>
+    <div class="glass group">
+      <button id="pause" title="暂停 (P)" aria-label="暂停"><svg><use href="#i-pause"/></svg></button>
+      <button id="reset" title="回到起点 (R)" aria-label="回到起点"><svg><use href="#i-reset"/></svg></button>
+      <button id="options" title="调节手感和画质" aria-label="参数设置"><svg><use href="#i-controls"/></svg></button>
+      <button id="help" title="玩法说明 (H)" aria-label="玩法说明"><svg><use href="#i-help"/></svg></button>
+    </div>
+  </nav>
+</header>
+<div id="cleanHint" class="glass" role="status" hidden>轻点画面恢复界面</div>
+<div id="sites">
+  <button class="glass" id="places" aria-controls="menu" aria-expanded="false"><svg><use href="#i-pin"/></svg><span>全景观测</span><svg><use href="#i-down"/></svg></button>
+  <section id="menu" class="glass" hidden>
+    <button data-site="0"><i>1</i>全景观测<small>点物体测光程</small></button>
+    <button data-site="1"><i>2</i>超光速倒退<small>看钟面倒走</small></button>
+    <button data-site="2"><i>3</i>平面镜<small>走近过去的自己</small></button>
+    <button data-site="3"><i>4</i>日光投影<small>看自己的影子</small></button>
+    <button data-site="4"><i>5</i>追逐闪光<small>自动演示 7 秒</small></button>
+    <button data-site="5"><i>6</i>横穿轨道<small>寻找球的双像</small></button>
+    <button data-site="6"><i>7</i>风轮近景<small>看叶片扭曲</small></button>
+  </section>
+  <a class="glass" id="follow" href="https://v.douyin.com/q_KUaQBb1Xc/" target="_blank" rel="noopener noreferrer" aria-label="关注作者（在新标签页打开抖音）" title="前往抖音关注作者">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="7" r="3.5"/><path d="M2 20v-1a6.5 6.5 0 0 1 13 0v1M19 7v7m-3.5-3.5h7"/></svg>
+    关注作者
+  </a>
+</div>
+<div id="tools">
+  <button class="glass" id="tour" title="播放追光演示"><svg><use href="#i-play"/></svg><span>追光演示</span><small>7 s</small></button>
+  <button class="glass" id="inspect" aria-pressed="false" title="点任意物体看光程 (I)"><svg><use href="#i-probe"/></svg>测光程</button>
+  <button class="glass" id="stepOnce" hidden title="暂停中向前 0.1 秒 (.)"><svg><use href="#i-frame"/></svg>+0.1 s</button>
+</div>
+<div id="darkness" hidden>这个方向没有光入射，请朝前进方向看</div>
+<div id="sight"></div>
+<div id="pin" hidden></div>
+<div id="readings" class="glass" hidden>
+  <div id="paths"></div>
+  <button id="unpin" aria-label="关闭光程读数"><svg><use href="#i-close"/></svg></button>
+</div>
+<div id="messages">
+  <div class="glass" id="notice" role="status" hidden></div>
+  <div id="legend" class="glass" hidden>延迟 0 s <i></i> 10 s 以上 · 白线间隔 1 s</div>
+  <div id="gesture" class="glass" hidden>正在挥手</div>
+  <div id="flashStatus" class="glass" hidden><span id="arrival"></span><div id="timeline" hidden><i></i><i></i><i></i></div></div>
+</div>
+<div id="touchMove"><div></div><svg viewBox="0 0 100 100" aria-hidden="true"><path d="m45 12 5-5 5 5m-10 76 5 5 5-5M12 45l-5 5 5 5m76-10 5 5-5 5"/></svg></div>
+<div class="actions">
+ <button class="glass" id="run" aria-label="奔跑" aria-pressed="false"><svg><use href="#i-run"/></svg><span>奔跑</span></button>
+ <button class="glass" id="wave" aria-label="抬臂挥手" title="抬臂挥手 (G)"><svg><use href="#i-wave"/></svg><span>挥手</span></button>
+ <button class="glass" id="compare" aria-label="瞬时对照" aria-pressed="false" title="切换瞬时传播对照 (C)"><svg><use href="#i-eye"/></svg><span>瞬时对照</span></button>
+ <button id="fire" aria-label="发射闪光" title="触发前方灯塔的同步闪光和爆响 (空格)"><svg><use href="#i-flash"/></svg>发射闪光</button>
+</div>
+
+<div class="console glass">
+  <div class="cValue"><label for="c"><svg><use href="#i-light"/></svg>光速</label><div><output id="cv">4.0</output> <em>m/s</em></div></div>
+  <div class="range">
+    <input id="c" type="range" min="0" max="1000" step="1" aria-label="光速，米每秒">
+    <div id="ticks"></div>
+  </div>
+  <div class="speed"><small><b id="regime"></b><span id="mode">静止</span></small><div><output id="speed">0.0</output> <em>m/s</em></div></div>
+</div>
+<div class="guide"><span><kbd>WASD</kbd> 移动</span><span><kbd>Shift</kbd> 奔跑</span><span>拖动转向</span><span><kbd>G</kbd> 挥手</span><span><kbd>空格</kbd> 闪光</span><span><kbd>1–7</kbd> 切换视点</span></div>
+<div id="splash" role="status">
+ <div class="loadingBrand"><svg class="logo" viewBox="0 0 48 42" aria-hidden="true"><circle cx="26" cy="21" r="15" fill="#ff8354"/><path d="M14 13h24M4 21h41M0 29h33" stroke="white" stroke-width="2.7"/></svg><strong>慢光实验场</strong></div>
+ <div class="race" aria-hidden="true">
+   <span>声音</span><i></i><b>0.023 s</b>
+   <span>慢光</span><i></i><b>2.000 s</b>
+   <small>同样走 8 米 · 假设光速每秒 4 米</small>
+ </div>
+ <span id="loadText">正在准备光路…</span>
+ <button id="retry" class="glass" hidden>重新加载</button>
+</div>
+<dialog id="settings" class="glass" aria-label="实验设置">
+ <div class="dialogHeader"><h2>实验设置</h2><button class="close" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+ <div class="utility"><button id="fullscreen" class="glass" hidden>进入全屏</button><button id="hideUI" class="glass">隐藏界面</button><button id="defaults" class="glass">恢复默认参数</button></div>
+ <label>精确光速 <input type="number" id="exact" step="0.1" inputmode="decimal" min="0.5" max="100" value="4" aria-label="设定光速，米每秒"></label>
+ <label>步行速度 <output id="walkV"></output><input id="walk" type="range" min="1" max="10" value="3" step=".5"></label>
+ <label>奔跑速度 <output id="sprintV"></output><input id="sprint" type="range" min="4" max="30" value="8" step=".5"></label>
+ <label>转向灵敏度 <output id="lookV"></output><input id="look" type="range" min="40" max="200" value="100" step="5"></label>
+ <label>视野角度 <output id="fovV"></output><input id="fov" type="range" min="40" max="105" value="63" step="1"></label>
+ <label>声音音量 <output id="volumeV"></output><input id="volume" type="range" min="0" max="100" value="65"></label>
+ <label>观测方式<select id="sensor"><option value="0">几何视线</option><option value="1">相对入射 · 实验</option></select></label>
+ <label>渲染画质<select id="quality"><option value="auto">自动</option><option value=".48">省电 · 30 帧</option><option value=".78">均衡</option><option value="1">精细</option><option value="1.4">超采样</option></select></label>
+ <label>光程延迟着色<input type="checkbox" id="depth"></label>
+ <label>太阳照射方向<select id="sun"><option value="0">北面低阳</option><option value="1">南面日照</option><option value="2">东侧斜照</option></select></label>
+ <div id="stats"></div>
+</dialog>
+<dialog id="manual" class="glass" aria-label="玩法说明">
+ <div class="dialogHeader"><h2>跑过光，看见过去</h2><button class="close" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+ <p class="credit"><span>《慢光实验场》原作者 Sonao ·</span> <a id="original" href="https://github.com/Sonao-GitHub/SlowLight" rel="noopener noreferrer" target="_blank" aria-label="查看原作（在 GitHub 新标签页打开）">查看原作 ↗</a></p>
+ <p class="touchHelp">左手拖摇杆移动，右手在画面上滑动转头。点「奔跑」切换速度，双指在场景上捏合可调视野。横屏能看到更宽的场地。</p>
+ <p class="keyHelp">拖动转头，WASD 或方向键移动，按住 Shift 奔跑。双击锁定鼠标，Esc 释放。数字键 1–7 切换视点。</p>
+ <p>点左上角「慢光实验场」隐藏界面，轻点画面恢复。键盘按 U 切换。演示、声音和暂停状态都会保留。</p>
+ <h3>这束光从多久前来？</h3>
+ <p>轻点物体读出光程和延迟。镜面算往返两段。点地上的影子，还会算上物体挡住阳光到地面的那一段。暂停后可以转头或逐次前进 0.1 秒。点「瞬时对照」看同一时刻的现场，慢光照常传播。</p>
+ <h3>一次爆响，三次相遇</h3>
+ <p>点「追光演示」。灯在 8 米外，声音约 0.023 秒到达。光要走 2 秒。第 3 秒你开始后退，第 4 秒追上同一束光，第 5 秒停下，第 6 秒光再次追上你。移动可退出。</p>
+ <h3>大钟会倒走</h3>
+ <p>在左上角选「超光速倒退」，点「倒退演示」。以 8 米/秒远离每秒走 4 米的光，眼前的钟会倒走，本地时钟仍向前。</p>
+ <h3>镜中人和影子</h3>
+ <p>选「平面镜」或「日光投影」后挥手。手、镜面、地面和眼睛的距离决定你要等多久。「横穿轨道」中只有一颗蓝球，光能让它同时出现在多处。</p>
+ <p class="keyHelp">C 对照，I 测光程，G 挥手，空格闪光，P 暂停，句点逐步前进，M 声音，R 重置，H 帮助。</p>
+ <p>建议戴耳机。声速固定 343 米/秒。设置里可打开光程延迟着色。</p>
+ <p class="note">本实验按世界中的几何方向接收光，光速可调，时间统一。它允许超光速，在设置中可选「相对入射」实验，按光相对镜头的运动方向成像，超光速时只从行进方向附近接收光，双解等权显示。两种都未模拟相对论、光谱偏移与眼球内的光学过程。</p>
+</dialog>
+<script src="src/cones.js"></script><script src="src/audio.js"></script>
+<script src="src/world.js"></script><script src="src/light.js"></script><script src="src/render.js"></script><script src="src/main.js"></script>
+</body>
+</html>
