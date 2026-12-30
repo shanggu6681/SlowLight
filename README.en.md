@@ -2,7 +2,7 @@
 
 If light traveled at just 4 meters per second, how many times could you see a single flash?
 
-**[Offline HTML](https://github.com/Sonao-GitHub/SlowLight/releases/download/v0.2.1/SlowLight-v0.2.1.html)** · [中文](README.md) · v0.2.1
+**[Try it online](https://www.sonao.cn/slow-light/index.html)** · [Offline HTML](https://github.com/Sonao-GitHub/SlowLight/releases/download/v0.2.1/SlowLight-v0.2.1.html) · [中文](README.md) · v0.2.1
 
 ![Slow Light Lab preview](docs/preview.webp)
 

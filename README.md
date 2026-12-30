@@ -2,7 +2,7 @@
 
 如果光每秒只能走 4 米，你能看见同一次闪光几次？
 
-**[下载离线版](https://github.com/Sonao-GitHub/SlowLight/releases/download/v0.2.1/SlowLight-v0.2.1.html)** · [English](README.en.md) · v0.2.1
+**[在线体验](https://www.sonao.cn/slow-light/index.html)** · [下载离线版](https://github.com/Sonao-GitHub/SlowLight/releases/download/v0.2.1/SlowLight-v0.2.1.html) · [English](README.en.md) · v0.2.1
 
 ![慢光实验场预览](docs/preview.webp)
 
