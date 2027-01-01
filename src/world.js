@@ -8,17 +8,21 @@ uniform vec4 uFlashes;
 uniform int uSlices,uPaths,uOctaves,uRidges;
 uniform ivec2 uPick;
 uniform bool uSecond,uProbe;
+uniform int uSensor;
 uniform vec3 uBeta;
 // In experimental mode an incoming world ray -c d has velocity -c d - v
 // relative to the detector. Solve |lambda * look - v/c|=1 for positive lambda.
+// With a drifting medium the detector's speed relative to the light frame is
+// uBeta - uWind, so the same solver is used there.
 // Two incident rays share one local direction when the observer outruns light.
 bool sensorRay(inout vec3 rd){
- float along=dot(rd,uBeta);
- float disc=1.-dot(uBeta,uBeta)+along*along;
+ vec3 beta=uBeta-uWind;
+ float along=dot(rd,beta);
+ float disc=1.-dot(beta,beta)+along*along;
  if(disc<0.)return false;
  float s=along+(uSecond?-1.:1.)*sqrt(disc);
  if(s<1.e-5)return false;
- rd=normalize(s*rd-uBeta);return true;
+ rd=normalize(s*rd-beta);return true;
 }
 out vec4 outColor;
 const float PI=3.14159265359;
@@ -146,8 +150,8 @@ void clockModel(inout Hit a,vec3 ro,vec3 rd,float off){
   float edge=box2(uv,vec2(3.76,1.21))-.16;
   if(n.z>.9){
     if(edge<0.){
-     float te=uTime-delayAt(off+d);
-     float digit=clockFace(uv*1.09,te,(off+d)*uTan/uRes.y);
+     float te=uTime-delayAt(off+WK*d);
+     float digit=clockFace(uv*1.09,te,(off+WK*d)*uTan/uRes.y);
      col=vec3(.028,.065,.087)+.020*uv.y;
      col+=vec3(.035,.068,.066)*(1.-smoothstep(0.,.85,abs(uv.y)));
      col=mix(col,vec3(.94,1.,.91),digit);glow=.91;
@@ -172,7 +176,7 @@ float turbineHit(vec3 o,vec3 d,float off,float lim,out vec3 col){
  float t=dot(turbine-o,wn)/dot(d,wn); if(!(t>.001&&t<lim))return 999.;
  vec3 v=o+t*d-turbine;vec2 q=vec2(dot(v,wx),v.y);
  float r=length(q); if(r>3.30)return 999.;
- float a=atan(q.y,q.x)-1.68*(uTime-delayAt(off+t));
+ float a=atan(q.y,q.x)-1.68*(uTime-delayAt(off+WK*t));
  float ang=mod(a+PI/3.,2.*PI/3.)-PI/3.;
  vec2 p=vec2(cos(ang),sin(ang))*r;
  float w=.145+.30*smoothstep(.35,2.9,p.x);

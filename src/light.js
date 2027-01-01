@@ -14,7 +14,7 @@ void lamp(inout Hit a,vec3 ro,vec3 rd,float off){
  cube(a,ro,rd,vec3(0,1.95,2),vec3(.23,.047,.23),dark);
  orb(a,ro,rd,beacon,.237,ice,.76,6);
  if(a.id==6) {
-   float w=glowPulse(uTime-delayAt(off+length(ro-beacon)));
+   float w=glowPulse(uTime-delayAt(off+WK*length(ro-beacon)));
    a.base=mix(vec3(.026,.42,.53)+ice*pow(.5+.5*a.n.y,4.),vec3(1.6),w);
    if(abs(a.n.y)<.24)a.base=ice+w;
  }
@@ -34,14 +34,14 @@ float bounceHit(vec3 o,vec3 d,float off,float cap,out vec3 n) {
  float stepD=(h-l)/float(uSlices);float lo=l;
  for(int i=1;i<=uSlices;i++){
   float hi=l+stepD*float(i);
-  vec3 delta=q+d*hi;delta.y-=heightAt(uTime-delayAt(off+hi));
+  vec3 delta=q+d*hi;delta.y-=heightAt(uTime-delayAt(off+WK*hi));
   if(dot(delta,delta)<=.2116){
     for(int j=0;j<int(uCone[32].w);j++){
       float mid=.5*(lo+hi);
-      vec3 v=q+d*mid;v.y-=heightAt(uTime-delayAt(off+mid));
+      vec3 v=q+d*mid;v.y-=heightAt(uTime-delayAt(off+WK*mid));
       if(dot(v,v)<.2116)hi=mid;else lo=mid;
     }
-    n=normalize(q+d*hi-vec3(0,heightAt(uTime-delayAt(off+hi)),0));return hi;
+    n=normalize(q+d*hi-vec3(0,heightAt(uTime-delayAt(off+WK*hi)),0));return hi;
   }
   lo=hi;
  }
@@ -53,7 +53,7 @@ float pendulum(vec3 o,vec3 d,float off,float cap,out vec3 col){
  if(t<.001||t>=cap)return 999.;
  vec2 v=o.xy+t*d.xy-vec2(-4.85,5.0);
  if(abs(v.x)>4.||v.y>0.||v.y< -5.)return 999.;
- float angle=1.06*sin((uTime-delayAt(t+off))*1.75);
+ float angle=1.06*sin((uTime-delayAt(off+WK*t))*1.75);
  vec2 ax=vec2(sin(angle),-cos(angle));
  if(abs(dot(v,vec2(-ax.y,ax.x)))<.041&&band(dot(v,ax),0.,3.7)>.5){col=dark;return t;}
  float k=length(v-ax*3.58);
@@ -203,7 +203,18 @@ void main(){
  vec2 frag=measure?vec2(uPick)+.5:gl_FragCoord.xy;
  vec2 q=(2.*frag-uRes)/uRes.y;
  vec3 rd=normalize(uForward+uTan*(q.x*uRight+q.y*uUp)),ro=uCam;
- if(!sensorRay(rd)){outColor=measure?vec4(0.):vec4(.017,.036,.058,1.);return;}
+ bool litRay=true;
+ if(uSensor>0){
+   litRay=sensorRay(rd);
+   if(litRay){
+     vec3 d=rd-uWind;float dl=length(d);
+     litRay=dl>1e-5;
+     if(litRay){rd=d/dl;WK=1./dl;}
+   }
+ }else{
+   WK=windK(rd);litRay=WK>0.;
+ }
+ if(!litRay){outColor=measure?vec4(0.):vec4(.017,.036,.058,1.);return;}
  bool reflected=false;
  int state=0; // 0 primary/mirror, 1 sunlight, 2 flash
  float cap=FAR, off=0.,halo=0.,shade=0.,flash=0.,blockDistance=0.;
@@ -219,13 +230,13 @@ void main(){
      vec3 rel=beacon-ro;
      float proj=dot(rd,rel),m=length(rel-rd*proj);
      if(proj>0.&&proj<a.d+.25&&m<2.){
-        float pulse=glowPulse(uTime-delayAt(off+proj));
+        float pulse=glowPulse(uTime-delayAt(off+WK*proj));
         halo+=.018*exp(-3.25*m)+pulse*(1.35*exp(-2.*m)+.65*exp(-7.5*abs(rel.y-rd.y*proj)))*(1.-smoothstep(.35,2.,m));
      }
-     meterDistance=off+(a.id==6?length(rel):a.d);
-     off+=a.d;
+     meterDistance=off+WK*(a.id==6?length(rel):a.d);
+     off+=WK*a.d;
      if(a.id==5 && !reflected){
-       reflected=true;rd=reflect(rd,a.n);ro=point+.004*rd;off+=.004;continue;
+       reflected=true;rd=reflect(rd,a.n);WK=windK(rd);ro=point+.004*rd;off+=WK*.004;continue;
      }
      face=a;look=rd;
      if(reflected)eye-=2.*mn*(dot(eye-mir,mn)-.13);
@@ -233,20 +244,20 @@ void main(){
      vec3 b=beacon-point;lightDist=length(b);
      if(!measure && lightDist<14. && a.id!=6 && dot(a.n,b)>0.){
         lightDir=b/max(lightDist,.001);
-        flash=glowPulse(uTime-delayAt(off+lightDist))*6.*sat(dot(a.n,lightDir))/(1.+lightDist*lightDist);
+        flash=glowPulse(uTime-delayAt(off+windK(lightDir)*lightDist))*6.*sat(dot(a.n,lightDir))/(1.+lightDist*lightDist);
      }
      ro=point+a.n*.009;
      if(dot(a.n,uSun)>.001 && abs(point.x)<=35. && abs(point.z)<=46.){
-        state=1;rd=uSun;cap=35.;continue;
+        state=1;rd=uSun;WK=windK(uSun);cap=35.;continue;
      }
    }else if(state==1){
-     if(a.d<cap){shade=1.;blockDistance=off+a.d;blocker=a.id;}
+     if(a.d<cap){shade=1.;blockDistance=off+WK*a.d;blocker=a.id;}
    }else{
      if(a.d<cap)flash=0.;
      break;
    }
    if(flash<=0.)break;
-   state=2;rd=lightDir;cap=lightDist-.27;
+   state=2;rd=lightDir;WK=windK(lightDir);cap=lightDist-.27;
  }
  if(measure){
    uint tag=uint(face.id+1)+(reflected?16u:0u)+(blocker>=0?32u:0u);

@@ -28,6 +28,9 @@ const places=[
  [-2.8,.8,-39,15,27,'观察风轮叶片，按 C 对照瞬时传播的形状']
 ];
 let waves=[],beta=[0,0,0],manualMute=false;
+// Medium of light: 'vacuum' keeps c relative to the source; 'air' lets the
+// light keep c relative to air that drifts at windFrac * c towards windDirDeg.
+let medium='vacuum',windFrac=.30,windDirDeg=0,windBeta=[0,0,0];
 const audio=new LightAudio(), pressed=new Set(),stick=[0,0];
 let pos, yaw,pitch,forward,right,up,t,hist,site=0,paused=false,running=false,instant=false,sound=false,modeC=4,flashes,auto=false,startTime=0;
 let speed=0,fireId=-1000,pulseCount=0,litUntil=0;
@@ -105,9 +108,10 @@ function updateReadout(){
  setText('mode',speed<.01?'静止':Math.abs(over)<.015?'同光速':over>0?'超光速':'低于光速');
  $('speed').closest('.speed').classList.toggle('over',over>.015);
  if(fireId>-100){
-   const range=Math.hypot(pos[0],pos[1]-1.65,pos[2]-2);
-   const gap=hist.q-firePath-range;
    const age=t-fireId;
+   const wx=windBeta[0]*modeC*age,wz=windBeta[2]*modeC*age;
+   const range=Math.hypot(pos[0]-lightSource[0]-wx,pos[1]-1.65,pos[2]-lightSource[2]-wz);
+   const gap=hist.q-firePath-range;
    const on=t<litUntil;
    const status=$('flashStatus');
    status.hidden=age>Math.max(8,range/modeC+2)&&!auto;
@@ -153,6 +157,7 @@ function setPlace(id,silent=false){
  if(id===1 && (instant||modeC>=sprinting)){instant=false;modeC=Math.min(4,sprinting/2);syncC();}
  hist=new ConeHistory(modeC,pos);hist.advance(0,modeC,pos,right);hist.advance(t,modeC,pos,right);
  fireId=-1000;flashes=[-1000,-1000,-1000,-1000];$('flashStatus').hidden=true;
+ syncWind();
  $('places').querySelector('span').textContent=$('menu').children[id].childNodes[1].textContent;
  [...$('menu').children].forEach((b,i)=>b.classList.toggle('selected',i===id));
  audio.reset();pause(false);updateReadout();
@@ -185,7 +190,7 @@ function flash(allowAudio=true){
 function advanceTo(time,head){
  if(fireId>-100 && hist.q-firePath<50){
    const prev=hist.track[hist.track.length-1].p, dt=time-hist.t;
-   for(const f of meetFront(prev,head,lightSource,hist.q-firePath,dt*modeC)){
+   for(const f of meetFront(prev,head,lightSource,hist.q-firePath,dt*modeC,windBeta)){
       const at=hist.t+dt*f;
       if(meetings.length && at-meetings[meetings.length-1]<1e-6)continue;
       pulseCount++;litUntil=at+.38;meetings.push(at);
@@ -296,7 +301,7 @@ function draw(){
  const now=performance.now();
  const point=target&&!renderer.pending&&(wantPick||now-lastPick>=100)?target:null;
  if(point){lastPick=now;wantPick=false;}
- const dark=renderer.draw({pos,right,up,forward,t,beta,relative:$('sensor').value==='1',instant,hist,waves,flashes,
+ const dark=renderer.draw({pos,right,up,forward,t,beta,relative:$('sensor').value==='1',wind:windBeta,instant,hist,waves,flashes,
     probe:site===4,sun:Number($('sun').value),depth:$('depth').checked,vfov,quality:$('quality').value,point,overview:site===0});
  $('darkness').hidden=!dark;
  dirty=false;
@@ -342,13 +347,42 @@ function syncC(){
  $('compare').setAttribute('aria-label',instant?'恢复慢光':'瞬时对照');
  invalidate();
 }
+// Four wind directions only: 0 front (-z), 90 right (+x), 180 back (+z), 270 left (-x).
+const dirWord=deg=>deg===0?'前':deg===90?'右':deg===180?'后':'左';
+const snapDir=deg=>((Math.round(deg/90)%4+4)%4)*90;
+function syncWind(){
+ const air=medium==='air';
+ $('mediumVac').setAttribute('aria-pressed',String(!air));$('mediumAir').setAttribute('aria-pressed',String(air));
+ $('mediumVac').classList.toggle('active',!air);$('mediumAir').classList.toggle('active',air);
+ $('windRow').hidden=!air;
+ setText('mediumNote',air?'光速相对空气不变':'光速相对光源不变');
+ windDirDeg=snapDir(windDirDeg);
+ const b=air?windFrac:0,a=windDirDeg*rad;
+ windBeta=[Math.sin(a)*b,0,-Math.cos(a)*b];
+ const sp=$('windSpeed');
+ sp.value=Math.round(windFrac*100);sp.style.setProperty('--progress',windFrac*100+'%');
+ for(const btn of $('windDirs').querySelectorAll('button')){
+   const on=+btn.dataset.deg===windDirDeg;
+   btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));
+ }
+ setText('windSpeedV','向'+dirWord(windDirDeg)+' '+(windFrac*modeC).toFixed(1)+' m/s');
+ // Ground-frame light speeds: with the wind c(1+b), against it c(1-b), sideways c*sqrt(1-b^2).
+ const along=modeC*(1+b),against=modeC*(1-b),side=modeC*Math.sqrt(Math.max(0,1-b*b));
+ setText('windSpeeds','地面光速：向'+dirWord(windDirDeg)+' '+along.toFixed(1)+' · 向'+dirWord((windDirDeg+180)%360)+' '+against.toFixed(1)+' · 横向 '+side.toFixed(2)+' m/s');
+ invalidate();
+}
+function setMedium(m){
+ if(medium===m)return;
+ medium=m;syncWind();updateReadout();
+ tip(m==='air'?'空气介质：光速相对于空气不变，可调风速与风向':'真空：光速相对于光源不变',2600);
+}
 function changeC(v,quick=false){
  if(modeC!==v){
     cancelAuto();
     beta=beta.map(b=>b*modeC/v);modeC=v;
     hist.advance(t,modeC,pos,right);
  }
- instant=quick;syncC();updateReadout();
+ instant=quick;syncC();syncWind();updateReadout();
 }
 marks.forEach(v=>{
  const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-label','光速 '+v+' 米每秒');b.onclick=()=>changeC(v);$('ticks').append(b);
@@ -356,12 +390,16 @@ marks.forEach(v=>{
 $('exact').onchange=e=>changeC(clamp(Math.round(Number(e.target.value)*10)/10||4,.5,100));
 $('c').oninput=e=>changeC(fromDial(+e.target.value));
 $('compare').onclick=()=>changeC(modeC,!instant);
+$('mediumVac').onclick=()=>setMedium('vacuum');
+$('mediumAir').onclick=()=>setMedium('air');
+$('windSpeed').oninput=e=>{windFrac=clamp(+e.target.value/100,0,.95);syncWind();updateReadout();};
+$('windDirs').onclick=e=>{const btn=e.target.closest('button');if(!btn)return;windDirDeg=clamp(+btn.dataset.deg,0,359);syncWind();updateReadout();};
 $('places').onclick=()=>menu($('menu').hidden);
 $('follow').onclick=()=>menu(false);
 $('menu').onclick=e=>{const b=e.target.closest('button');if(b)setPlace(+b.dataset.site);};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sites'))menu(false);});
 $('pause').onclick=()=>pause(!paused);$('fire').onclick=()=>{cancelAuto();flash();};
-$('reset').onclick=()=>{modeC=4;instant=false;$('sensor').value=0;setRun(false);$('sun').value=0;$('depth').checked=false;$('legend').hidden=true;syncC();setPlace(0);};
+$('reset').onclick=()=>{modeC=4;instant=false;$('sensor').value=0;setRun(false);$('sun').value=0;$('depth').checked=false;$('legend').hidden=true;medium='vacuum';windFrac=.30;windDirDeg=0;syncC();setPlace(0);};
 $('audio').onclick=()=>{manualMute=sound;soundSet(!sound);};
 $('wave').onclick=wave;
 function setRun(on){
@@ -418,6 +456,7 @@ $('defaults').onclick=()=>{
  for(const [id] of settings){const el=$(id);el.value=el.defaultValue;el.oninput();}
  $('quality').value='auto';$('quality').onchange();
  $('sensor').value=$('sun').value='0';$('depth').checked=false;$('depth').onchange();
+ medium='vacuum';windFrac=.30;windDirDeg=0;
  changeC(4);savePrefs();
 };
 const fs=$('fullscreen');
@@ -575,11 +614,15 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 if(params.get('c')&&Number.isFinite(+params.get('c')))modeC=clamp(Math.round(+params.get('c')*10)/10,.5,100);
+if(params.get('medium')==='air')medium='air';
+if(params.has('wind')&&Number.isFinite(+params.get('wind')))windFrac=clamp(+params.get('wind')/modeC,0,.95);
+if(params.has('winddir')&&Number.isFinite(+params.get('winddir')))windDirDeg=snapDir(Math.round(+params.get('winddir')));
 syncC(); setPlace(clamp(parseInt(params.get('site'))||1,1,7)-1,true);
+if(params.get('sensor')==='1'){$('sensor').value='1';invalidate();}
 if(params.has('still'))pause(true);
 if(params.has('test')){
  // Restricted to local validation. No external resources or evaluation.
- window.labTest={get state(){return {t,pos:pos.slice(),yaw,pitch,c:actualC(),speed,pulseCount,meetings:meetings.map(at=>at-fireId),path:hist.q,modeC,instant,site,fps,paused,auto,retreat,sound,vfov,reading,audio:audio.ctx?.state};},
+ window.labTest={get state(){return {t,pos:pos.slice(),yaw,pitch,c:actualC(),speed,pulseCount,meetings:meetings.map(at=>at-fireId),path:hist.q,modeC,instant,site,fps,paused,auto,retreat,sound,vfov,reading,medium,windBeta:windBeta.slice(),windFrac,windDir:windDirDeg,audio:audio.ctx?.state};},
    step(dt){step(dt);invalidate();draw();},site:setPlace,pause,changeC,draw,pin,read(x,y){
     draw();const a=new Uint8Array(4);gl.readPixels(Math.round(x*(cv.width-1)),Math.round((1-y)*(cv.height-1)),1,1,gl.RGBA,gl.UNSIGNED_BYTE,a);return [...a];
    }};

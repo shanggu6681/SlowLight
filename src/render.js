@@ -3,7 +3,7 @@
 (() => {
 'use strict';
 const UNIFORMS = ['Pick','WaveAges','Beta','Second','Probe','Cone[0]','Time','Flashes','Res','Tan',
-                  'Cam','Forward','Right','Up','Exposure','Sun','Debug'];
+                  'Cam','Forward','Right','Up','Exposure','Sun','Debug','Wind','Sensor'];
 const VERTEX = '#version 300 es\nvoid main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }';
 const SUNS = [[-.355,.237,-.905],[.28,.48,.88],[.82,.40,-.24]].map(d=>d.map(x=>x/Math.hypot(...d)));
 const ZERO = [0,0,0];
@@ -140,7 +140,7 @@ class Renderer {
     for(let i=0;i<item.branches;i++)paths.push(decode(data.subarray(i*3,i*3+3),item.profile));
     return {point:item.point,t:item.t,paths};
   }
-  draw({pos,right,up,forward,t,beta,relative,instant,hist,waves,flashes,probe,sun,depth,vfov,quality,point,overview}){
+  draw({pos,right,up,forward,t,beta,relative,wind,instant,hist,waves,flashes,probe,sun,depth,vfov,quality,point,overview}){
     const gl=this.gl;
     this.resize(quality);
     const w=this.width,h=this.height;
@@ -153,6 +153,7 @@ class Renderer {
     const tan=Math.tan(vfov*Math.PI/360)*Math.min(overview?3.25:2.28,Math.max(1,fit*h/w));
     const cones=instant?hist.instantaneous():hist.pack();
     const v=relative&&!instant?beta:ZERO;
+    const air=instant?ZERO:(wind||ZERO);
     const ratio2=v[0]*v[0]+v[2]*v[2], branches=ratio2>1.00002?2:1;
     const dark=ratio2>=.99999 && v[0]*forward[0]+v[2]*forward[2]<=Math.sqrt(Math.max(0,ratio2-1));
     for(let i=0;i<4;i++)this.waveAges[i]=waves[i]==null?1000:t-waves[i];
@@ -160,6 +161,7 @@ class Renderer {
     gl.useProgram(this.program);
     gl.uniform2i(U.Pick,-1,-1);
     gl.uniform3fv(U.Beta,v);gl.uniform1i(U.Probe,probe);
+    gl.uniform3fv(U.Wind,air);gl.uniform1i(U.Sensor,relative?1:0);
     gl.uniform4fv(U.WaveAges,this.waveAges);
     gl.uniform2f(U.Res,w,h);gl.uniform1f(U.Tan,tan);gl.uniform3fv(U.Cam,pos);
     gl.uniform3fv(U.Right,right);gl.uniform3fv(U.Up,up);gl.uniform3fv(U.Forward,forward);

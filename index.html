@@ -117,6 +117,24 @@ END LICENSE -->
   </div>
   <div class="speed"><small><b id="regime"></b><span id="mode">静止</span></small><div><output id="speed">0.0</output> <em>m/s</em></div></div>
 </div>
+<section id="medium" class="glass" aria-label="光的介质与空气流速">
+  <div class="seg" role="group" aria-label="光的传播介质">
+    <button id="mediumVac" class="active" aria-pressed="true" title="真空：光速相对于光源不变">真空</button>
+    <button id="mediumAir" aria-pressed="false" title="空气介质：光速相对于空气不变，可调风速和风向">空气</button>
+  </div>
+  <div class="wind" id="windRow" hidden>
+    <label><span>风速</span><input id="windSpeed" type="range" min="0" max="95" step="1" value="30" aria-label="空气流速，占光速的百分比"><output id="windSpeedV">向后 1.2 m/s</output></label>
+    <div class="dirs" id="windDirs" role="group" aria-label="空气吹向">
+      <span>吹向</span>
+      <button data-deg="0" class="active" aria-pressed="true">前</button>
+      <button data-deg="180" aria-pressed="false">后</button>
+      <button data-deg="270" aria-pressed="false">左</button>
+      <button data-deg="90" aria-pressed="false">右</button>
+    </div>
+    <output class="speeds" id="windSpeeds">地面光速：向前 4.0 · 向后 4.0 · 横向 4.00 m/s</output>
+  </div>
+  <small id="mediumNote">光速相对光源不变</small>
+</section>
 <div class="guide"><span><kbd>WASD</kbd> 移动</span><span><kbd>Shift</kbd> 奔跑</span><span>拖动转向</span><span><kbd>G</kbd> 挥手</span><span><kbd>空格</kbd> 闪光</span><span><kbd>1–7</kbd> 切换视点</span></div>
 <div id="splash" role="status">
  <div class="loadingBrand"><svg class="logo" viewBox="0 0 48 42" aria-hidden="true"><circle cx="26" cy="21" r="15" fill="#ff8354"/><path d="M14 13h24M4 21h41M0 29h33" stroke="white" stroke-width="2.7"/></svg><strong>慢光实验场</strong></div>

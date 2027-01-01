@@ -171,14 +171,27 @@
       return dst;
     }
   }
+  // A medium drifting at beta * c: light keeps its speed c relative to the
+  // medium. For a lab direction u (unit, from the receiver towards the source)
+  // the air-frame distance is k * lab distance, with k below. 0 means no light
+  // can come from that direction (medium faster than light, looking upstream).
+  function windFactor(u, beta) {
+    const b = u[0] * beta[0] + u[1] * beta[1] + u[2] * beta[2];
+    const b2 = beta[0] * beta[0] + beta[1] * beta[1] + beta[2] * beta[2];
+    const disc = b * b + 1 - b2;
+    if (!(disc > 0)) return 0;
+    const den = Math.sqrt(disc) - b;
+    return den > 1e-6 ? 1 / den : 0;
+  }
   // Intersections of one continuously expanding spherical front and a segment
   // of the detector path, measured as fractions in (0,1]. Include tangencies
   // once, never count an event again at the start of the next segment.
-  function meetFront(from, to, source, radius, spread) {
+  function meetFront(from, to, source, radius, spread, beta = [0, 0, 0]) {
     if (!(spread>0)) return [];
+    // A moving medium drags the front centre at beta * radius (beta = v/c).
     let a=-spread*spread, b=-radius*spread, c=-radius*radius;
     for(let i=0;i<3;i++) {
-      const d=to[i]-from[i], p=from[i]-source[i];
+      const d=to[i]-from[i]-beta[i]*spread, p=from[i]-source[i]-beta[i]*radius;
       a+=d*d; b+=p*d; c+=p*p;
     }
     const clip = x => x>1e-8 && x<=1+1e-8;
@@ -191,10 +204,20 @@
     return roots.filter(clip).sort((x,y)=>x-y);
   }
   root.meetFront = meetFront;
+  root.windFactor = windFactor;
   root.ConeHistory = ConeHistory;
   root.coneGLSL = `
 uniform highp vec4 uCone[96];
 uniform highp vec4 uWaveAges;
+uniform vec3 uWind;
+float WK=1.;
+float windK(vec3 u){
+  float b=dot(u,uWind);
+  float disc=b*b+1.-dot(uWind,uWind);
+  if(disc<=0.)return 0.;
+  float den=sqrt(disc)-b;
+  return den>1e-5?1./den:0.;
+}
 float delayAt(float d) {
   int i=1, n=int(uCone[0].y);
   if (n>1 && d>uCone[1].y) {
@@ -226,7 +249,7 @@ float coneFirst(vec3 q, vec3 v, float r2, float lo, float hi) {
 // instant has just one ball. One observation can contain many images.
 void hitConeBall(vec3 ro, vec3 rd, float offset, inout float limit, out vec3 norm, out float kind) {
   norm=vec3(0); kind=0.;
-  float lo=.0008, hi=min(limit,uCone[0].w-offset);
+  float lo=.0008, hi=min(limit,max(0.,uCone[0].w-offset)/WK);
   vec2 rel=ro.yz-vec2(1.30,-1.);
   float a=dot(rd.yz,rd.yz);
   if(a>1e-12) {
@@ -246,12 +269,13 @@ void hitConeBall(vec3 ro, vec3 rd, float offset, inout float limit, out vec3 nor
   int count=int(uCone[0].y);
   for(int i=1;i<=count;i++) {
     vec4 k=uCone[i];
-    if(k.y<lo+offset) continue;
-    if(k.x>hi+offset) break;
-    float l=max(lo,k.x-offset);
-    float span=min(hi,k.y-offset)-l;
-    float age=k.z+(l+offset-k.x)*k.w;
-    float vel=12.*k.w;
+    if(k.y<offset+WK*lo) continue;
+    if(k.x>offset+WK*hi) break;
+    float l=max(lo,(k.x-offset)/WK);
+    float span=min(hi,(k.y-offset)/WK)-l;
+    if(span<=0.) continue;
+    float age=k.z+(offset+WK*l-k.x)*k.w;
+    float vel=12.*k.w*WK;
     if (vel==0.) {
       vec3 delta=ro-vec3(12.*(mod(uCone[0].x+2.,4.)-2.),1.3,-1.);
       float distance=coneFirst(delta,rd,.3025,lo,hi);
@@ -336,7 +360,7 @@ void coneArm(vec3 q,vec3 v,float path,bool activeWave,
   if(lo>=hi)return;
   float fromAge=0.,toAge=0.;
   if(activeWave) {
-    fromAge=delayAt(path+lo);toAge=delayAt(path+hi);
+    fromAge=delayAt(path+WK*lo);toAge=delayAt(path+WK*hi);
     activeWave=coneWaving(fromAge,toAge);
   }
   if(!activeWave) {
@@ -361,14 +385,14 @@ void coneArm(vec3 q,vec3 v,float path,bool activeWave,
   int steps=int(clamp(ceil(15.*length(v)*(hi-lo)+74.*(toAge-fromAge)),4.,56.));
   vec3 N;float mat;
   float prev=lo;
-  bool inside=coneArmField(q+v*lo,path+lo,N,mat)<=0.;
+  bool inside=coneArmField(q+v*lo,path+WK*lo,N,mat)<=0.;
   for(int i=1;i<=steps;i++){
     float s=mix(lo,hi,float(i)/float(steps));
-    bool within=coneArmField(q+v*s,path+s,N,mat)<=0.;
+    bool within=coneArmField(q+v*s,path+WK*s,N,mat)<=0.;
     if(within!=inside){
       for(int k=0;k<int(uCone[32].w);k++){
         float m=.5*(prev+s);
-        if((coneArmField(q+v*m,path+m,N,mat)<=0.)==inside)prev=m;else s=m;
+        if((coneArmField(q+v*m,path+WK*m,N,mat)<=0.)==inside)prev=m;else s=m;
       }
       nearest=.5*(prev+s);normal=N;id=mat;return;
     }
@@ -389,17 +413,19 @@ void hitConeSelf(vec3 ro,vec3 rd,float offset,inout float limit,out vec3 norm,ou
   for(int i=0;i<n;i++) {
     int idx=33+3*i;
     vec4 p=uCone[idx], endP=uCone[idx+1];
-    if(endP.w<lo+offset || endP.w-p.w<1e-6) continue;
-    if(p.w>hi+offset) break;
-    float start=max(lo,p.w-offset), span=min(hi,endP.w-offset)-start;
+    if(endP.w<offset+WK*lo || endP.w-p.w<1e-6) continue;
+    if(p.w>offset+WK*hi) break;
+    float start=max(lo,(p.w-offset)/WK), span=min(hi,(endP.w-offset)/WK)-start;
+    if(span<=0.) continue;
+    float S0=offset+WK*start;
     vec3 dv=(endP.xyz-p.xyz)/(endP.w-p.w);
-    vec3 q=ro+rd*start-(p.xyz+dv*(start+offset-p.w)), v=rd-dv;
+    vec3 q=ro+rd*start-(p.xyz+dv*(S0-p.w)), v=rd-dv*WK;
     vec3 trunk=q+vec3(0,.73,0);
     float mid=clamp(-dot(trunk,v)/max(dot(v,v),1e-12),0.,span);
     vec3 closest=trunk+mid*v;
     if(dot(closest,closest)>(wave?2.15:1.05)) continue;
     vec4 facing=uCone[idx+2];
-    vec2 ax=mix(facing.xy,facing.zw,clamp((start+offset+mid-p.w)/(endP.w-p.w),0.,1.));
+    vec2 ax=mix(facing.xy,facing.zw,clamp((S0+WK*mid-p.w)/(endP.w-p.w),0.,1.));
     ax=(dot(ax,ax)<.0001)?facing.xy:normalize(ax);
     vec3 x=vec3(ax.x,0.,ax.y), z=vec3(-ax.y,0.,ax.x);
     vec3 Q=vec3(dot(q,x),q.y,dot(q,z)), V=vec3(dot(v,x),v.y,dot(v,z));
@@ -414,7 +440,7 @@ void hitConeSelf(vec3 ro,vec3 rd,float offset,inout float limit,out vec3 norm,ou
       float k=j==0?1.:-1.;
       conePart(Q-vec3(k*.146,-1.255,0.),V,1./vec3(.119,.395,.127),.094*k,4.,hit,N,part);
     }
-    coneArm(Q,V,start+offset,wave,hit,N,part);
+    coneArm(Q,V,S0,wave,hit,N,part);
     if(part>0.) {
       kind=part;
       limit=start+hit;

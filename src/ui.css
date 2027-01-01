@@ -104,6 +104,19 @@ input[type=range]{appearance:none;display:block;border:0;height:26px;padding:0;m
 input[type=range]::-webkit-slider-runnable-track{height:5px;background:linear-gradient(to right,var(--accent) var(--progress),#586771 var(--progress));border-radius:5px}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0a162651;transform:translateY(-6.5px);border:3px solid var(--accent)}
 input[type=range]::-moz-range-track{height:5px;background:#586771;border-radius:5px}input[type=range]::-moz-range-progress{background:var(--accent)}
+#medium{position:absolute;bottom:calc(150px + var(--base));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 13px;border-radius:16px;background:linear-gradient(120deg,#0c202ff2,#0b1925e8);max-width:calc(100vw - 2*var(--side));z-index:2}
+#medium .seg{display:flex;gap:2px;background:#ffffff14;border-radius:10px;padding:2px;flex:none}
+#medium .seg button{height:30px;padding:0 13px;border-radius:8px;font-size:13px;color:#cfe2ea;font-weight:600}
+#medium .seg button.active{background:var(--accent);color:#241810}
+#medium .wind{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center}
+#medium .dirs{display:flex;align-items:center;gap:4px;font-size:12px;color:#b9cdd7;white-space:nowrap}
+#medium .dirs button{height:26px;padding:0 11px;border-radius:8px;font-size:12px;font-weight:600;color:#cfe2ea;background:#ffffff12}
+#medium .dirs button.active{background:var(--accent);color:#241810}
+#medium .wind .speeds{flex-basis:100%;text-align:center;font-size:11px;color:#9db4c0;font-variant-numeric:tabular-nums;white-space:nowrap}
+#medium .wind label{display:flex;align-items:center;gap:7px;font-size:12px;color:#b9cdd7;white-space:nowrap}
+#medium .wind input[type=range]{width:96px;height:24px}
+#medium .wind output{color:#fff;font-variant-numeric:tabular-nums;font-size:12px;min-width:86px;flex:none}
+#mediumNote{font-size:11px;color:#9db4c0;white-space:nowrap}
 #ticks{display:grid;grid-template-columns:repeat(9,1fr);margin:0 calc((162px - 100%)/16)}
 #ticks button{font:500 12px/1 "Segoe UI",sans-serif;color:#c2d2da;min-width:0;height:24px}
 #ticks .current{color:#ffa584;font-weight:700}
@@ -137,7 +150,7 @@ select,#exact{color:white;background:#213845;border:1px solid #ffffff4d;border-r
 #exact{float:right;width:102px;color:var(--cool);text-align:right}
 .utility{display:flex;gap:8px;flex-wrap:wrap;clear:both}.utility button{height:38px;padding:0 10px;font-size:13px;color:#dbe9f2}
 .brand{pointer-events:auto;text-align:left;height:auto;min-height:36px}
-body.clean :is(header,#shade,#sites,#tools,#sight,#pin,#readings,#darkness,#messages,#touchMove,.actions,.console,.guide){display:none}
+body.clean :is(header,#shade,#sites,#tools,#sight,#pin,#readings,#darkness,#messages,#touchMove,.actions,.console,.guide,#medium){display:none}
 #cleanHint{position:fixed;bottom:calc(var(--base) + 12px);left:50%;transform:translateX(-50%);padding:8px 15px;white-space:nowrap;font-size:13px;border-radius:12px;pointer-events:none}
 /* Wide mouse displays keep the centre unobstructed. Compact controls share a grid. */
 @media(max-width:1340px) and (pointer:fine){
@@ -298,3 +311,20 @@ body.clean :is(header,#shade,#sites,#tools,#sight,#pin,#readings,#darkness,#mess
  #tools button,#sites #places,#sites #follow{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media(pointer:coarse),(max-width:700px){
+ #medium{bottom:calc(116px + var(--base));width:calc(100vw - 2*var(--side));padding:7px 10px;gap:5px 10px;flex-wrap:wrap;justify-content:center;border-radius:14px}
+ #mediumNote{display:none}
+ #medium .wind{flex-direction:column;align-items:stretch;gap:0;width:100%}
+ #medium .wind label{justify-content:space-between;gap:6px}
+ #medium .wind input[type=range]{flex:1;width:auto;min-width:40px;height:26px}
+ #medium .wind output{flex:none;min-width:96px;text-align:right;font-size:11px}
+ #medium .dirs{justify-content:space-between}
+ #medium .dirs button{flex:1;height:28px;margin-left:4px}
+ #medium .wind .speeds{font-size:10px;white-space:normal;line-height:1.5}
+}
+@media(max-width:700px) and (orientation:portrait){
+ body:has(#medium) #touchMove{bottom:calc(170px + var(--base))}
+ body:has(#medium) .actions{bottom:calc(174px + var(--base))}
+ body:has(#windRow:not([hidden])) #touchMove{bottom:calc(292px + var(--base))}
+ body:has(#windRow:not([hidden])) .actions{bottom:calc(296px + var(--base))}
+}

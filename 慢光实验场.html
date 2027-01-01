@@ -131,6 +131,19 @@ input[type=range]{appearance:none;display:block;border:0;height:26px;padding:0;m
 input[type=range]::-webkit-slider-runnable-track{height:5px;background:linear-gradient(to right,var(--accent) var(--progress),#586771 var(--progress));border-radius:5px}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0a162651;transform:translateY(-6.5px);border:3px solid var(--accent)}
 input[type=range]::-moz-range-track{height:5px;background:#586771;border-radius:5px}input[type=range]::-moz-range-progress{background:var(--accent)}
+#medium{position:absolute;bottom:calc(150px + var(--base));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 13px;border-radius:16px;background:linear-gradient(120deg,#0c202ff2,#0b1925e8);max-width:calc(100vw - 2*var(--side));z-index:2}
+#medium .seg{display:flex;gap:2px;background:#ffffff14;border-radius:10px;padding:2px;flex:none}
+#medium .seg button{height:30px;padding:0 13px;border-radius:8px;font-size:13px;color:#cfe2ea;font-weight:600}
+#medium .seg button.active{background:var(--accent);color:#241810}
+#medium .wind{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center}
+#medium .dirs{display:flex;align-items:center;gap:4px;font-size:12px;color:#b9cdd7;white-space:nowrap}
+#medium .dirs button{height:26px;padding:0 11px;border-radius:8px;font-size:12px;font-weight:600;color:#cfe2ea;background:#ffffff12}
+#medium .dirs button.active{background:var(--accent);color:#241810}
+#medium .wind .speeds{flex-basis:100%;text-align:center;font-size:11px;color:#9db4c0;font-variant-numeric:tabular-nums;white-space:nowrap}
+#medium .wind label{display:flex;align-items:center;gap:7px;font-size:12px;color:#b9cdd7;white-space:nowrap}
+#medium .wind input[type=range]{width:96px;height:24px}
+#medium .wind output{color:#fff;font-variant-numeric:tabular-nums;font-size:12px;min-width:86px;flex:none}
+#mediumNote{font-size:11px;color:#9db4c0;white-space:nowrap}
 #ticks{display:grid;grid-template-columns:repeat(9,1fr);margin:0 calc((162px - 100%)/16)}
 #ticks button{font:500 12px/1 "Segoe UI",sans-serif;color:#c2d2da;min-width:0;height:24px}
 #ticks .current{color:#ffa584;font-weight:700}
@@ -164,7 +177,7 @@ select,#exact{color:white;background:#213845;border:1px solid #ffffff4d;border-r
 #exact{float:right;width:102px;color:var(--cool);text-align:right}
 .utility{display:flex;gap:8px;flex-wrap:wrap;clear:both}.utility button{height:38px;padding:0 10px;font-size:13px;color:#dbe9f2}
 .brand{pointer-events:auto;text-align:left;height:auto;min-height:36px}
-body.clean :is(header,#shade,#sites,#tools,#sight,#pin,#readings,#darkness,#messages,#touchMove,.actions,.console,.guide){display:none}
+body.clean :is(header,#shade,#sites,#tools,#sight,#pin,#readings,#darkness,#messages,#touchMove,.actions,.console,.guide,#medium){display:none}
 #cleanHint{position:fixed;bottom:calc(var(--base) + 12px);left:50%;transform:translateX(-50%);padding:8px 15px;white-space:nowrap;font-size:13px;border-radius:12px;pointer-events:none}
 /* Wide mouse displays keep the centre unobstructed. Compact controls share a grid. */
 @media(max-width:1340px) and (pointer:fine){
@@ -325,6 +338,23 @@ body.clean :is(header,#shade,#sites,#tools,#sight,#pin,#readings,#darkness,#mess
  #tools button,#sites #places,#sites #follow{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media(pointer:coarse),(max-width:700px){
+ #medium{bottom:calc(116px + var(--base));width:calc(100vw - 2*var(--side));padding:7px 10px;gap:5px 10px;flex-wrap:wrap;justify-content:center;border-radius:14px}
+ #mediumNote{display:none}
+ #medium .wind{flex-direction:column;align-items:stretch;gap:0;width:100%}
+ #medium .wind label{justify-content:space-between;gap:6px}
+ #medium .wind input[type=range]{flex:1;width:auto;min-width:40px;height:26px}
+ #medium .wind output{flex:none;min-width:96px;text-align:right;font-size:11px}
+ #medium .dirs{justify-content:space-between}
+ #medium .dirs button{flex:1;height:28px;margin-left:4px}
+ #medium .wind .speeds{font-size:10px;white-space:normal;line-height:1.5}
+}
+@media(max-width:700px) and (orientation:portrait){
+ body:has(#medium) #touchMove{bottom:calc(170px + var(--base))}
+ body:has(#medium) .actions{bottom:calc(174px + var(--base))}
+ body:has(#windRow:not([hidden])) #touchMove{bottom:calc(292px + var(--base))}
+ body:has(#windRow:not([hidden])) .actions{bottom:calc(296px + var(--base))}
+}
 
 </style>
 </head>
@@ -419,6 +449,24 @@ body.clean :is(header,#shade,#sites,#tools,#sight,#pin,#readings,#darkness,#mess
   </div>
   <div class="speed"><small><b id="regime"></b><span id="mode">静止</span></small><div><output id="speed">0.0</output> <em>m/s</em></div></div>
 </div>
+<section id="medium" class="glass" aria-label="光的介质与空气流速">
+  <div class="seg" role="group" aria-label="光的传播介质">
+    <button id="mediumVac" class="active" aria-pressed="true" title="真空：光速相对于光源不变">真空</button>
+    <button id="mediumAir" aria-pressed="false" title="空气介质：光速相对于空气不变，可调风速和风向">空气</button>
+  </div>
+  <div class="wind" id="windRow" hidden>
+    <label><span>风速</span><input id="windSpeed" type="range" min="0" max="95" step="1" value="30" aria-label="空气流速，占光速的百分比"><output id="windSpeedV">向后 1.2 m/s</output></label>
+    <div class="dirs" id="windDirs" role="group" aria-label="空气吹向">
+      <span>吹向</span>
+      <button data-deg="0" class="active" aria-pressed="true">前</button>
+      <button data-deg="180" aria-pressed="false">后</button>
+      <button data-deg="270" aria-pressed="false">左</button>
+      <button data-deg="90" aria-pressed="false">右</button>
+    </div>
+    <output class="speeds" id="windSpeeds">地面光速：向前 4.0 · 向后 4.0 · 横向 4.00 m/s</output>
+  </div>
+  <small id="mediumNote">光速相对光源不变</small>
+</section>
 <div class="guide"><span><kbd>WASD</kbd> 移动</span><span><kbd>Shift</kbd> 奔跑</span><span>拖动转向</span><span><kbd>G</kbd> 挥手</span><span><kbd>空格</kbd> 闪光</span><span><kbd>1–7</kbd> 切换视点</span></div>
 <div id="splash" role="status">
  <div class="loadingBrand"><svg class="logo" viewBox="0 0 48 42" aria-hidden="true"><circle cx="26" cy="21" r="15" fill="#ff8354"/><path d="M14 13h24M4 21h41M0 29h33" stroke="white" stroke-width="2.7"/></svg><strong>慢光实验场</strong></div>
@@ -637,14 +685,27 @@ body.clean :is(header,#shade,#sites,#tools,#sight,#pin,#readings,#darkness,#mess
       return dst;
     }
   }
+  // A medium drifting at beta * c: light keeps its speed c relative to the
+  // medium. For a lab direction u (unit, from the receiver towards the source)
+  // the air-frame distance is k * lab distance, with k below. 0 means no light
+  // can come from that direction (medium faster than light, looking upstream).
+  function windFactor(u, beta) {
+    const b = u[0] * beta[0] + u[1] * beta[1] + u[2] * beta[2];
+    const b2 = beta[0] * beta[0] + beta[1] * beta[1] + beta[2] * beta[2];
+    const disc = b * b + 1 - b2;
+    if (!(disc > 0)) return 0;
+    const den = Math.sqrt(disc) - b;
+    return den > 1e-6 ? 1 / den : 0;
+  }
   // Intersections of one continuously expanding spherical front and a segment
   // of the detector path, measured as fractions in (0,1]. Include tangencies
   // once, never count an event again at the start of the next segment.
-  function meetFront(from, to, source, radius, spread) {
+  function meetFront(from, to, source, radius, spread, beta = [0, 0, 0]) {
     if (!(spread>0)) return [];
+    // A moving medium drags the front centre at beta * radius (beta = v/c).
     let a=-spread*spread, b=-radius*spread, c=-radius*radius;
     for(let i=0;i<3;i++) {
-      const d=to[i]-from[i], p=from[i]-source[i];
+      const d=to[i]-from[i]-beta[i]*spread, p=from[i]-source[i]-beta[i]*radius;
       a+=d*d; b+=p*d; c+=p*p;
     }
     const clip = x => x>1e-8 && x<=1+1e-8;
@@ -657,10 +718,20 @@ body.clean :is(header,#shade,#sites,#tools,#sight,#pin,#readings,#darkness,#mess
     return roots.filter(clip).sort((x,y)=>x-y);
   }
   root.meetFront = meetFront;
+  root.windFactor = windFactor;
   root.ConeHistory = ConeHistory;
   root.coneGLSL = `
 uniform highp vec4 uCone[96];
 uniform highp vec4 uWaveAges;
+uniform vec3 uWind;
+float WK=1.;
+float windK(vec3 u){
+  float b=dot(u,uWind);
+  float disc=b*b+1.-dot(uWind,uWind);
+  if(disc<=0.)return 0.;
+  float den=sqrt(disc)-b;
+  return den>1e-5?1./den:0.;
+}
 float delayAt(float d) {
   int i=1, n=int(uCone[0].y);
   if (n>1 && d>uCone[1].y) {
@@ -692,7 +763,7 @@ float coneFirst(vec3 q, vec3 v, float r2, float lo, float hi) {
 // instant has just one ball. One observation can contain many images.
 void hitConeBall(vec3 ro, vec3 rd, float offset, inout float limit, out vec3 norm, out float kind) {
   norm=vec3(0); kind=0.;
-  float lo=.0008, hi=min(limit,uCone[0].w-offset);
+  float lo=.0008, hi=min(limit,max(0.,uCone[0].w-offset)/WK);
   vec2 rel=ro.yz-vec2(1.30,-1.);
   float a=dot(rd.yz,rd.yz);
   if(a>1e-12) {
@@ -712,12 +783,13 @@ void hitConeBall(vec3 ro, vec3 rd, float offset, inout float limit, out vec3 nor
   int count=int(uCone[0].y);
   for(int i=1;i<=count;i++) {
     vec4 k=uCone[i];
-    if(k.y<lo+offset) continue;
-    if(k.x>hi+offset) break;
-    float l=max(lo,k.x-offset);
-    float span=min(hi,k.y-offset)-l;
-    float age=k.z+(l+offset-k.x)*k.w;
-    float vel=12.*k.w;
+    if(k.y<offset+WK*lo) continue;
+    if(k.x>offset+WK*hi) break;
+    float l=max(lo,(k.x-offset)/WK);
+    float span=min(hi,(k.y-offset)/WK)-l;
+    if(span<=0.) continue;
+    float age=k.z+(offset+WK*l-k.x)*k.w;
+    float vel=12.*k.w*WK;
     if (vel==0.) {
       vec3 delta=ro-vec3(12.*(mod(uCone[0].x+2.,4.)-2.),1.3,-1.);
       float distance=coneFirst(delta,rd,.3025,lo,hi);
@@ -802,7 +874,7 @@ void coneArm(vec3 q,vec3 v,float path,bool activeWave,
   if(lo>=hi)return;
   float fromAge=0.,toAge=0.;
   if(activeWave) {
-    fromAge=delayAt(path+lo);toAge=delayAt(path+hi);
+    fromAge=delayAt(path+WK*lo);toAge=delayAt(path+WK*hi);
     activeWave=coneWaving(fromAge,toAge);
   }
   if(!activeWave) {
@@ -827,14 +899,14 @@ void coneArm(vec3 q,vec3 v,float path,bool activeWave,
   int steps=int(clamp(ceil(15.*length(v)*(hi-lo)+74.*(toAge-fromAge)),4.,56.));
   vec3 N;float mat;
   float prev=lo;
-  bool inside=coneArmField(q+v*lo,path+lo,N,mat)<=0.;
+  bool inside=coneArmField(q+v*lo,path+WK*lo,N,mat)<=0.;
   for(int i=1;i<=steps;i++){
     float s=mix(lo,hi,float(i)/float(steps));
-    bool within=coneArmField(q+v*s,path+s,N,mat)<=0.;
+    bool within=coneArmField(q+v*s,path+WK*s,N,mat)<=0.;
     if(within!=inside){
       for(int k=0;k<int(uCone[32].w);k++){
         float m=.5*(prev+s);
-        if((coneArmField(q+v*m,path+m,N,mat)<=0.)==inside)prev=m;else s=m;
+        if((coneArmField(q+v*m,path+WK*m,N,mat)<=0.)==inside)prev=m;else s=m;
       }
       nearest=.5*(prev+s);normal=N;id=mat;return;
     }
@@ -855,17 +927,19 @@ void hitConeSelf(vec3 ro,vec3 rd,float offset,inout float limit,out vec3 norm,ou
   for(int i=0;i<n;i++) {
     int idx=33+3*i;
     vec4 p=uCone[idx], endP=uCone[idx+1];
-    if(endP.w<lo+offset || endP.w-p.w<1e-6) continue;
-    if(p.w>hi+offset) break;
-    float start=max(lo,p.w-offset), span=min(hi,endP.w-offset)-start;
+    if(endP.w<offset+WK*lo || endP.w-p.w<1e-6) continue;
+    if(p.w>offset+WK*hi) break;
+    float start=max(lo,(p.w-offset)/WK), span=min(hi,(endP.w-offset)/WK)-start;
+    if(span<=0.) continue;
+    float S0=offset+WK*start;
     vec3 dv=(endP.xyz-p.xyz)/(endP.w-p.w);
-    vec3 q=ro+rd*start-(p.xyz+dv*(start+offset-p.w)), v=rd-dv;
+    vec3 q=ro+rd*start-(p.xyz+dv*(S0-p.w)), v=rd-dv*WK;
     vec3 trunk=q+vec3(0,.73,0);
     float mid=clamp(-dot(trunk,v)/max(dot(v,v),1e-12),0.,span);
     vec3 closest=trunk+mid*v;
     if(dot(closest,closest)>(wave?2.15:1.05)) continue;
     vec4 facing=uCone[idx+2];
-    vec2 ax=mix(facing.xy,facing.zw,clamp((start+offset+mid-p.w)/(endP.w-p.w),0.,1.));
+    vec2 ax=mix(facing.xy,facing.zw,clamp((S0+WK*mid-p.w)/(endP.w-p.w),0.,1.));
     ax=(dot(ax,ax)<.0001)?facing.xy:normalize(ax);
     vec3 x=vec3(ax.x,0.,ax.y), z=vec3(-ax.y,0.,ax.x);
     vec3 Q=vec3(dot(q,x),q.y,dot(q,z)), V=vec3(dot(v,x),v.y,dot(v,z));
@@ -880,7 +954,7 @@ void hitConeSelf(vec3 ro,vec3 rd,float offset,inout float limit,out vec3 norm,ou
       float k=j==0?1.:-1.;
       conePart(Q-vec3(k*.146,-1.255,0.),V,1./vec3(.119,.395,.127),.094*k,4.,hit,N,part);
     }
-    coneArm(Q,V,start+offset,wave,hit,N,part);
+    coneArm(Q,V,S0,wave,hit,N,part);
     if(part>0.) {
       kind=part;
       limit=start+hit;
@@ -1105,17 +1179,21 @@ uniform vec4 uFlashes;
 uniform int uSlices,uPaths,uOctaves,uRidges;
 uniform ivec2 uPick;
 uniform bool uSecond,uProbe;
+uniform int uSensor;
 uniform vec3 uBeta;
 // In experimental mode an incoming world ray -c d has velocity -c d - v
 // relative to the detector. Solve |lambda * look - v/c|=1 for positive lambda.
+// With a drifting medium the detector's speed relative to the light frame is
+// uBeta - uWind, so the same solver is used there.
 // Two incident rays share one local direction when the observer outruns light.
 bool sensorRay(inout vec3 rd){
- float along=dot(rd,uBeta);
- float disc=1.-dot(uBeta,uBeta)+along*along;
+ vec3 beta=uBeta-uWind;
+ float along=dot(rd,beta);
+ float disc=1.-dot(beta,beta)+along*along;
  if(disc<0.)return false;
  float s=along+(uSecond?-1.:1.)*sqrt(disc);
  if(s<1.e-5)return false;
- rd=normalize(s*rd-uBeta);return true;
+ rd=normalize(s*rd-beta);return true;
 }
 out vec4 outColor;
 const float PI=3.14159265359;
@@ -1243,8 +1321,8 @@ void clockModel(inout Hit a,vec3 ro,vec3 rd,float off){
   float edge=box2(uv,vec2(3.76,1.21))-.16;
   if(n.z>.9){
     if(edge<0.){
-     float te=uTime-delayAt(off+d);
-     float digit=clockFace(uv*1.09,te,(off+d)*uTan/uRes.y);
+     float te=uTime-delayAt(off+WK*d);
+     float digit=clockFace(uv*1.09,te,(off+WK*d)*uTan/uRes.y);
      col=vec3(.028,.065,.087)+.020*uv.y;
      col+=vec3(.035,.068,.066)*(1.-smoothstep(0.,.85,abs(uv.y)));
      col=mix(col,vec3(.94,1.,.91),digit);glow=.91;
@@ -1269,7 +1347,7 @@ float turbineHit(vec3 o,vec3 d,float off,float lim,out vec3 col){
  float t=dot(turbine-o,wn)/dot(d,wn); if(!(t>.001&&t<lim))return 999.;
  vec3 v=o+t*d-turbine;vec2 q=vec2(dot(v,wx),v.y);
  float r=length(q); if(r>3.30)return 999.;
- float a=atan(q.y,q.x)-1.68*(uTime-delayAt(off+t));
+ float a=atan(q.y,q.x)-1.68*(uTime-delayAt(off+WK*t));
  float ang=mod(a+PI/3.,2.*PI/3.)-PI/3.;
  vec2 p=vec2(cos(ang),sin(ang))*r;
  float w=.145+.30*smoothstep(.35,2.9,p.x);
@@ -1335,7 +1413,7 @@ void lamp(inout Hit a,vec3 ro,vec3 rd,float off){
  cube(a,ro,rd,vec3(0,1.95,2),vec3(.23,.047,.23),dark);
  orb(a,ro,rd,beacon,.237,ice,.76,6);
  if(a.id==6) {
-   float w=glowPulse(uTime-delayAt(off+length(ro-beacon)));
+   float w=glowPulse(uTime-delayAt(off+WK*length(ro-beacon)));
    a.base=mix(vec3(.026,.42,.53)+ice*pow(.5+.5*a.n.y,4.),vec3(1.6),w);
    if(abs(a.n.y)<.24)a.base=ice+w;
  }
@@ -1355,14 +1433,14 @@ float bounceHit(vec3 o,vec3 d,float off,float cap,out vec3 n) {
  float stepD=(h-l)/float(uSlices);float lo=l;
  for(int i=1;i<=uSlices;i++){
   float hi=l+stepD*float(i);
-  vec3 delta=q+d*hi;delta.y-=heightAt(uTime-delayAt(off+hi));
+  vec3 delta=q+d*hi;delta.y-=heightAt(uTime-delayAt(off+WK*hi));
   if(dot(delta,delta)<=.2116){
     for(int j=0;j<int(uCone[32].w);j++){
       float mid=.5*(lo+hi);
-      vec3 v=q+d*mid;v.y-=heightAt(uTime-delayAt(off+mid));
+      vec3 v=q+d*mid;v.y-=heightAt(uTime-delayAt(off+WK*mid));
       if(dot(v,v)<.2116)hi=mid;else lo=mid;
     }
-    n=normalize(q+d*hi-vec3(0,heightAt(uTime-delayAt(off+hi)),0));return hi;
+    n=normalize(q+d*hi-vec3(0,heightAt(uTime-delayAt(off+WK*hi)),0));return hi;
   }
   lo=hi;
  }
@@ -1374,7 +1452,7 @@ float pendulum(vec3 o,vec3 d,float off,float cap,out vec3 col){
  if(t<.001||t>=cap)return 999.;
  vec2 v=o.xy+t*d.xy-vec2(-4.85,5.0);
  if(abs(v.x)>4.||v.y>0.||v.y< -5.)return 999.;
- float angle=1.06*sin((uTime-delayAt(t+off))*1.75);
+ float angle=1.06*sin((uTime-delayAt(off+WK*t))*1.75);
  vec2 ax=vec2(sin(angle),-cos(angle));
  if(abs(dot(v,vec2(-ax.y,ax.x)))<.041&&band(dot(v,ax),0.,3.7)>.5){col=dark;return t;}
  float k=length(v-ax*3.58);
@@ -1524,7 +1602,18 @@ void main(){
  vec2 frag=measure?vec2(uPick)+.5:gl_FragCoord.xy;
  vec2 q=(2.*frag-uRes)/uRes.y;
  vec3 rd=normalize(uForward+uTan*(q.x*uRight+q.y*uUp)),ro=uCam;
- if(!sensorRay(rd)){outColor=measure?vec4(0.):vec4(.017,.036,.058,1.);return;}
+ bool litRay=true;
+ if(uSensor>0){
+   litRay=sensorRay(rd);
+   if(litRay){
+     vec3 d=rd-uWind;float dl=length(d);
+     litRay=dl>1e-5;
+     if(litRay){rd=d/dl;WK=1./dl;}
+   }
+ }else{
+   WK=windK(rd);litRay=WK>0.;
+ }
+ if(!litRay){outColor=measure?vec4(0.):vec4(.017,.036,.058,1.);return;}
  bool reflected=false;
  int state=0; // 0 primary/mirror, 1 sunlight, 2 flash
  float cap=FAR, off=0.,halo=0.,shade=0.,flash=0.,blockDistance=0.;
@@ -1540,13 +1629,13 @@ void main(){
      vec3 rel=beacon-ro;
      float proj=dot(rd,rel),m=length(rel-rd*proj);
      if(proj>0.&&proj<a.d+.25&&m<2.){
-        float pulse=glowPulse(uTime-delayAt(off+proj));
+        float pulse=glowPulse(uTime-delayAt(off+WK*proj));
         halo+=.018*exp(-3.25*m)+pulse*(1.35*exp(-2.*m)+.65*exp(-7.5*abs(rel.y-rd.y*proj)))*(1.-smoothstep(.35,2.,m));
      }
-     meterDistance=off+(a.id==6?length(rel):a.d);
-     off+=a.d;
+     meterDistance=off+WK*(a.id==6?length(rel):a.d);
+     off+=WK*a.d;
      if(a.id==5 && !reflected){
-       reflected=true;rd=reflect(rd,a.n);ro=point+.004*rd;off+=.004;continue;
+       reflected=true;rd=reflect(rd,a.n);WK=windK(rd);ro=point+.004*rd;off+=WK*.004;continue;
      }
      face=a;look=rd;
      if(reflected)eye-=2.*mn*(dot(eye-mir,mn)-.13);
@@ -1554,20 +1643,20 @@ void main(){
      vec3 b=beacon-point;lightDist=length(b);
      if(!measure && lightDist<14. && a.id!=6 && dot(a.n,b)>0.){
         lightDir=b/max(lightDist,.001);
-        flash=glowPulse(uTime-delayAt(off+lightDist))*6.*sat(dot(a.n,lightDir))/(1.+lightDist*lightDist);
+        flash=glowPulse(uTime-delayAt(off+windK(lightDir)*lightDist))*6.*sat(dot(a.n,lightDir))/(1.+lightDist*lightDist);
      }
      ro=point+a.n*.009;
      if(dot(a.n,uSun)>.001 && abs(point.x)<=35. && abs(point.z)<=46.){
-        state=1;rd=uSun;cap=35.;continue;
+        state=1;rd=uSun;WK=windK(uSun);cap=35.;continue;
      }
    }else if(state==1){
-     if(a.d<cap){shade=1.;blockDistance=off+a.d;blocker=a.id;}
+     if(a.d<cap){shade=1.;blockDistance=off+WK*a.d;blocker=a.id;}
    }else{
      if(a.d<cap)flash=0.;
      break;
    }
    if(flash<=0.)break;
-   state=2;rd=lightDir;cap=lightDist-.27;
+   state=2;rd=lightDir;WK=windK(lightDir);cap=lightDist-.27;
  }
  if(measure){
    uint tag=uint(face.id+1)+(reflected?16u:0u)+(blocker>=0?32u:0u);
@@ -1600,7 +1689,7 @@ void main(){
 (() => {
 'use strict';
 const UNIFORMS = ['Pick','WaveAges','Beta','Second','Probe','Cone[0]','Time','Flashes','Res','Tan',
-                  'Cam','Forward','Right','Up','Exposure','Sun','Debug'];
+                  'Cam','Forward','Right','Up','Exposure','Sun','Debug','Wind','Sensor'];
 const VERTEX = '#version 300 es\nvoid main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }';
 const SUNS = [[-.355,.237,-.905],[.28,.48,.88],[.82,.40,-.24]].map(d=>d.map(x=>x/Math.hypot(...d)));
 const ZERO = [0,0,0];
@@ -1737,7 +1826,7 @@ class Renderer {
     for(let i=0;i<item.branches;i++)paths.push(decode(data.subarray(i*3,i*3+3),item.profile));
     return {point:item.point,t:item.t,paths};
   }
-  draw({pos,right,up,forward,t,beta,relative,instant,hist,waves,flashes,probe,sun,depth,vfov,quality,point,overview}){
+  draw({pos,right,up,forward,t,beta,relative,wind,instant,hist,waves,flashes,probe,sun,depth,vfov,quality,point,overview}){
     const gl=this.gl;
     this.resize(quality);
     const w=this.width,h=this.height;
@@ -1750,6 +1839,7 @@ class Renderer {
     const tan=Math.tan(vfov*Math.PI/360)*Math.min(overview?3.25:2.28,Math.max(1,fit*h/w));
     const cones=instant?hist.instantaneous():hist.pack();
     const v=relative&&!instant?beta:ZERO;
+    const air=instant?ZERO:(wind||ZERO);
     const ratio2=v[0]*v[0]+v[2]*v[2], branches=ratio2>1.00002?2:1;
     const dark=ratio2>=.99999 && v[0]*forward[0]+v[2]*forward[2]<=Math.sqrt(Math.max(0,ratio2-1));
     for(let i=0;i<4;i++)this.waveAges[i]=waves[i]==null?1000:t-waves[i];
@@ -1757,6 +1847,7 @@ class Renderer {
     gl.useProgram(this.program);
     gl.uniform2i(U.Pick,-1,-1);
     gl.uniform3fv(U.Beta,v);gl.uniform1i(U.Probe,probe);
+    gl.uniform3fv(U.Wind,air);gl.uniform1i(U.Sensor,relative?1:0);
     gl.uniform4fv(U.WaveAges,this.waveAges);
     gl.uniform2f(U.Res,w,h);gl.uniform1f(U.Tan,tan);gl.uniform3fv(U.Cam,pos);
     gl.uniform3fv(U.Right,right);gl.uniform3fv(U.Up,up);gl.uniform3fv(U.Forward,forward);
@@ -1811,6 +1902,9 @@ const places=[
  [-2.8,.8,-39,15,27,'观察风轮叶片，按 C 对照瞬时传播的形状']
 ];
 let waves=[],beta=[0,0,0],manualMute=false;
+// Medium of light: 'vacuum' keeps c relative to the source; 'air' lets the
+// light keep c relative to air that drifts at windFrac * c towards windDirDeg.
+let medium='vacuum',windFrac=.30,windDirDeg=0,windBeta=[0,0,0];
 const audio=new LightAudio(), pressed=new Set(),stick=[0,0];
 let pos, yaw,pitch,forward,right,up,t,hist,site=0,paused=false,running=false,instant=false,sound=false,modeC=4,flashes,auto=false,startTime=0;
 let speed=0,fireId=-1000,pulseCount=0,litUntil=0;
@@ -1888,9 +1982,10 @@ function updateReadout(){
  setText('mode',speed<.01?'静止':Math.abs(over)<.015?'同光速':over>0?'超光速':'低于光速');
  $('speed').closest('.speed').classList.toggle('over',over>.015);
  if(fireId>-100){
-   const range=Math.hypot(pos[0],pos[1]-1.65,pos[2]-2);
-   const gap=hist.q-firePath-range;
    const age=t-fireId;
+   const wx=windBeta[0]*modeC*age,wz=windBeta[2]*modeC*age;
+   const range=Math.hypot(pos[0]-lightSource[0]-wx,pos[1]-1.65,pos[2]-lightSource[2]-wz);
+   const gap=hist.q-firePath-range;
    const on=t<litUntil;
    const status=$('flashStatus');
    status.hidden=age>Math.max(8,range/modeC+2)&&!auto;
@@ -1936,6 +2031,7 @@ function setPlace(id,silent=false){
  if(id===1 && (instant||modeC>=sprinting)){instant=false;modeC=Math.min(4,sprinting/2);syncC();}
  hist=new ConeHistory(modeC,pos);hist.advance(0,modeC,pos,right);hist.advance(t,modeC,pos,right);
  fireId=-1000;flashes=[-1000,-1000,-1000,-1000];$('flashStatus').hidden=true;
+ syncWind();
  $('places').querySelector('span').textContent=$('menu').children[id].childNodes[1].textContent;
  [...$('menu').children].forEach((b,i)=>b.classList.toggle('selected',i===id));
  audio.reset();pause(false);updateReadout();
@@ -1968,7 +2064,7 @@ function flash(allowAudio=true){
 function advanceTo(time,head){
  if(fireId>-100 && hist.q-firePath<50){
    const prev=hist.track[hist.track.length-1].p, dt=time-hist.t;
-   for(const f of meetFront(prev,head,lightSource,hist.q-firePath,dt*modeC)){
+   for(const f of meetFront(prev,head,lightSource,hist.q-firePath,dt*modeC,windBeta)){
       const at=hist.t+dt*f;
       if(meetings.length && at-meetings[meetings.length-1]<1e-6)continue;
       pulseCount++;litUntil=at+.38;meetings.push(at);
@@ -2079,7 +2175,7 @@ function draw(){
  const now=performance.now();
  const point=target&&!renderer.pending&&(wantPick||now-lastPick>=100)?target:null;
  if(point){lastPick=now;wantPick=false;}
- const dark=renderer.draw({pos,right,up,forward,t,beta,relative:$('sensor').value==='1',instant,hist,waves,flashes,
+ const dark=renderer.draw({pos,right,up,forward,t,beta,relative:$('sensor').value==='1',wind:windBeta,instant,hist,waves,flashes,
     probe:site===4,sun:Number($('sun').value),depth:$('depth').checked,vfov,quality:$('quality').value,point,overview:site===0});
  $('darkness').hidden=!dark;
  dirty=false;
@@ -2125,13 +2221,42 @@ function syncC(){
  $('compare').setAttribute('aria-label',instant?'恢复慢光':'瞬时对照');
  invalidate();
 }
+// Four wind directions only: 0 front (-z), 90 right (+x), 180 back (+z), 270 left (-x).
+const dirWord=deg=>deg===0?'前':deg===90?'右':deg===180?'后':'左';
+const snapDir=deg=>((Math.round(deg/90)%4+4)%4)*90;
+function syncWind(){
+ const air=medium==='air';
+ $('mediumVac').setAttribute('aria-pressed',String(!air));$('mediumAir').setAttribute('aria-pressed',String(air));
+ $('mediumVac').classList.toggle('active',!air);$('mediumAir').classList.toggle('active',air);
+ $('windRow').hidden=!air;
+ setText('mediumNote',air?'光速相对空气不变':'光速相对光源不变');
+ windDirDeg=snapDir(windDirDeg);
+ const b=air?windFrac:0,a=windDirDeg*rad;
+ windBeta=[Math.sin(a)*b,0,-Math.cos(a)*b];
+ const sp=$('windSpeed');
+ sp.value=Math.round(windFrac*100);sp.style.setProperty('--progress',windFrac*100+'%');
+ for(const btn of $('windDirs').querySelectorAll('button')){
+   const on=+btn.dataset.deg===windDirDeg;
+   btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));
+ }
+ setText('windSpeedV','向'+dirWord(windDirDeg)+' '+(windFrac*modeC).toFixed(1)+' m/s');
+ // Ground-frame light speeds: with the wind c(1+b), against it c(1-b), sideways c*sqrt(1-b^2).
+ const along=modeC*(1+b),against=modeC*(1-b),side=modeC*Math.sqrt(Math.max(0,1-b*b));
+ setText('windSpeeds','地面光速：向'+dirWord(windDirDeg)+' '+along.toFixed(1)+' · 向'+dirWord((windDirDeg+180)%360)+' '+against.toFixed(1)+' · 横向 '+side.toFixed(2)+' m/s');
+ invalidate();
+}
+function setMedium(m){
+ if(medium===m)return;
+ medium=m;syncWind();updateReadout();
+ tip(m==='air'?'空气介质：光速相对于空气不变，可调风速与风向':'真空：光速相对于光源不变',2600);
+}
 function changeC(v,quick=false){
  if(modeC!==v){
     cancelAuto();
     beta=beta.map(b=>b*modeC/v);modeC=v;
     hist.advance(t,modeC,pos,right);
  }
- instant=quick;syncC();updateReadout();
+ instant=quick;syncC();syncWind();updateReadout();
 }
 marks.forEach(v=>{
  const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-label','光速 '+v+' 米每秒');b.onclick=()=>changeC(v);$('ticks').append(b);
@@ -2139,12 +2264,16 @@ marks.forEach(v=>{
 $('exact').onchange=e=>changeC(clamp(Math.round(Number(e.target.value)*10)/10||4,.5,100));
 $('c').oninput=e=>changeC(fromDial(+e.target.value));
 $('compare').onclick=()=>changeC(modeC,!instant);
+$('mediumVac').onclick=()=>setMedium('vacuum');
+$('mediumAir').onclick=()=>setMedium('air');
+$('windSpeed').oninput=e=>{windFrac=clamp(+e.target.value/100,0,.95);syncWind();updateReadout();};
+$('windDirs').onclick=e=>{const btn=e.target.closest('button');if(!btn)return;windDirDeg=clamp(+btn.dataset.deg,0,359);syncWind();updateReadout();};
 $('places').onclick=()=>menu($('menu').hidden);
 $('follow').onclick=()=>menu(false);
 $('menu').onclick=e=>{const b=e.target.closest('button');if(b)setPlace(+b.dataset.site);};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sites'))menu(false);});
 $('pause').onclick=()=>pause(!paused);$('fire').onclick=()=>{cancelAuto();flash();};
-$('reset').onclick=()=>{modeC=4;instant=false;$('sensor').value=0;setRun(false);$('sun').value=0;$('depth').checked=false;$('legend').hidden=true;syncC();setPlace(0);};
+$('reset').onclick=()=>{modeC=4;instant=false;$('sensor').value=0;setRun(false);$('sun').value=0;$('depth').checked=false;$('legend').hidden=true;medium='vacuum';windFrac=.30;windDirDeg=0;syncC();setPlace(0);};
 $('audio').onclick=()=>{manualMute=sound;soundSet(!sound);};
 $('wave').onclick=wave;
 function setRun(on){
@@ -2201,6 +2330,7 @@ $('defaults').onclick=()=>{
  for(const [id] of settings){const el=$(id);el.value=el.defaultValue;el.oninput();}
  $('quality').value='auto';$('quality').onchange();
  $('sensor').value=$('sun').value='0';$('depth').checked=false;$('depth').onchange();
+ medium='vacuum';windFrac=.30;windDirDeg=0;
  changeC(4);savePrefs();
 };
 const fs=$('fullscreen');
@@ -2358,11 +2488,15 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 if(params.get('c')&&Number.isFinite(+params.get('c')))modeC=clamp(Math.round(+params.get('c')*10)/10,.5,100);
+if(params.get('medium')==='air')medium='air';
+if(params.has('wind')&&Number.isFinite(+params.get('wind')))windFrac=clamp(+params.get('wind')/modeC,0,.95);
+if(params.has('winddir')&&Number.isFinite(+params.get('winddir')))windDirDeg=snapDir(Math.round(+params.get('winddir')));
 syncC(); setPlace(clamp(parseInt(params.get('site'))||1,1,7)-1,true);
+if(params.get('sensor')==='1'){$('sensor').value='1';invalidate();}
 if(params.has('still'))pause(true);
 if(params.has('test')){
  // Restricted to local validation. No external resources or evaluation.
- window.labTest={get state(){return {t,pos:pos.slice(),yaw,pitch,c:actualC(),speed,pulseCount,meetings:meetings.map(at=>at-fireId),path:hist.q,modeC,instant,site,fps,paused,auto,retreat,sound,vfov,reading,audio:audio.ctx?.state};},
+ window.labTest={get state(){return {t,pos:pos.slice(),yaw,pitch,c:actualC(),speed,pulseCount,meetings:meetings.map(at=>at-fireId),path:hist.q,modeC,instant,site,fps,paused,auto,retreat,sound,vfov,reading,medium,windBeta:windBeta.slice(),windFrac,windDir:windDirDeg,audio:audio.ctx?.state};},
    step(dt){step(dt);invalidate();draw();},site:setPlace,pause,changeC,draw,pin,read(x,y){
     draw();const a=new Uint8Array(4);gl.readPixels(Math.round(x*(cv.width-1)),Math.round((1-y)*(cv.height-1)),1,1,gl.RGBA,gl.UNSIGNED_BYTE,a);return [...a];
    }};
