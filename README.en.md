@@ -38,6 +38,8 @@ Use the menu at the top left or press a number key. Each preset resets the scene
 
 The scene shares a single world clock. Light travels at 0.5–100 m/s and sound at 343 m/s. Moving the slider changes the speed of light from that moment on. Each pixel traces a path back through time with up to one mirror reflection. Each ear receives direct sound with its own delay.
 
+The panel at the bottom switches the medium between two choices. **Vacuum**: light keeps `c` in every direction relative to its source. **Air**: light keeps `c` inside the air's own reference frame while the air drifts over the ground at an adjustable speed `βc`, and the wind blows to one of four directions (front / back / left / right, up to 0.95 c). Ground speeds then become `c+v` with the wind, `c−v` against it and `√(c²−v²)` sideways, and the light-front sphere is carried along at `v`. Chasing-light meetings, clock readings and shadow times all follow. See the "空气作为介质" section of [light paths](docs/光路.md).
+
 When the distant clock appears to run backward, you are seeing earlier and earlier images. This classical model omits relativistic time dilation, optical frequency shifts, interference and diffraction. Motion history and numerical precision are finite. The notes on [light paths](docs/光路.md) and [sound](docs/声学.md) are in Chinese.
 
 ## Build and test
@@ -48,6 +50,7 @@ Edit [index.html](index.html) and [src/](src/). From the repository root, use Py
 python -B build.py
 node tests/cones.cjs
 node tests/audio.cjs
+node tests/wind.cjs
 ```
 
 ## Credits and license
